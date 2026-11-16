@@ -66,9 +66,10 @@ the refresh timer. `docs/gdash_operations.md` is the operator's document:
 install, backup and restore, TLS, worker sizing with measured numbers, and a
 table of what each failure looks like.
 
-**TLS is not available in gdash today.** The platform accepts a certificate and
-then serves in cleartext, so gdash refuses to start rather than look encrypted
-while it is not. Terminate TLS at a reverse proxy.
+gdash supports native TLS with the current gBASIC runtime, or TLS termination
+at a reverse proxy. Set both `GDASH_TLS_CERT` and `GDASH_TLS_KEY` for native TLS;
+the server refuses an incomplete pair and checks the listener's TLS state.
+See `docs/gdash_operations.md` for deployment details.
 
 ## The tests
 

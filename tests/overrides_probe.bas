@@ -30,7 +30,7 @@
 
 program main(args)
     load web
-    load sqlite
+    load gsql
     load crypto
     load chart
 
