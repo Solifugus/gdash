@@ -10,7 +10,7 @@ program main(args)
     n = number(args[0])
     db = args[1]
     prof = { kind: "postgres", host: default(env("GDASH_PG_HOST"), "127.0.0.1"), port: number(default(env("GDASH_PG_PORT"), "5432")),
-             database: default(env("GDASH_PG_DB"), "gdash_test"), user: env("GDASH_PG_USER"), password: env("GDASH_PG_PASSWORD") }
+             database: default(env("GDASH_PG_DB"), "gdash_test"), username: env("GDASH_PG_USER"), password: env("GDASH_PG_PASSWORD") }
     sql = "select g as id, 'region-' || (g % 50) as region, 'product-' || (g % 997) as product, (g * 1.37)::numeric(12,2) as amount, (g % 13) as qty, date '2026-01-01' + (g % 365) as day, md5(g::text) as ref, (g % 2 = 0) as flag, g * 0.5 as ratio, 'note for row ' || g as note from generate_series(1, " + string(n) + ") g"
     t0 = monotonic()
     got = gdash_source_pg.fetch(prof, sql, 0)

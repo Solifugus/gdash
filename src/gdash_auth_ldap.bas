@@ -324,7 +324,7 @@ library gdash_auth_ldap
             c["verify"] = false
         end if
         if trim(string(default(cfg["ca_file"], ""))) != "" then
-            c["ca_file"] = string(cfg["ca_file"])
+            c["ca"] = string(cfg["ca_file"])
         end if
         return c
     end function

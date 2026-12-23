@@ -72,7 +72,7 @@ library gdash_audit
     ' The failure is reported to stderr, where an operator's journal has it.
     function event(p, kind, fields)
         made = gdash_paths.ensure_dir(p.log_dir)
-        line = { at: epoch(), event: kind }
+        line = { at: to_epoch(now()), event: kind }
         names = keys(fields)
         i = 0
         while i < count(names)

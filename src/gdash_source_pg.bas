@@ -15,7 +15,7 @@ library gdash_source_pg
     ' many rows, rather than all of them.
     function fetch(profile, sql, max_rows)
         on error goto next
-        conn = pg.connect({ host: profile["host"], port: profile["port"], database: profile["database"], user: profile["user"], password: profile["password"] })
+        conn = pg.connect({ host: profile["host"], port: profile["port"], database: profile["database"], username: profile["user"], password: profile["password"] })
         if error then
             ' The message may name the host but never the password, which is
             ' why the profile is not interpolated into it.

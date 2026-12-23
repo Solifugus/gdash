@@ -172,7 +172,7 @@ library gdash_app
         if sid = "" then
             return anonymous()
         end if
-        now = epoch()
+        now = to_epoch(now())
         got = gdash_session.active(_store(p), sid, now, gdash_session.limits())
         if not got.ok then
             return anonymous()
@@ -571,7 +571,7 @@ library gdash_app
             return 0
         end if
         ds = keys(rec["datasets"])
-        now = epoch()
+        now = to_epoch(now())
         i = 0
         while i < count(ds)
             statepath = gdash_paths.dataset_state(p, name, mode, ds[i])
@@ -826,7 +826,7 @@ library gdash_app
             ' The audit names WHO WAS PRETENDING, not just that somebody was.
             logged = gdash_audit.event(p, "preview.as", { dashboard: name, user: v.name, as_name: assumed.name, as_email: assumed.email, as_groups: join(assumed.groups, ",") })
         end if
-        stored = gdash_session.assign(st, v.sid, string(rec["user"]), data, epoch())
+        stored = gdash_session.assign(st, v.sid, string(rec["user"]), data, to_epoch(now()))
         return { status: 303, headers: { "location": "/d/" + name }, body: "" }
     end function
 
@@ -973,7 +973,7 @@ library gdash_app
         end if
         data = gdash_session.data_of(rec)
         data["ask_draft"] = { dashboard: name, question: question, dataset: vis.dataset, sql: vis.sql, encoding: vis.encoding }
-        stored = gdash_session.assign(st, v.sid, string(rec["user"]), data, epoch())
+        stored = gdash_session.assign(st, v.sid, string(rec["user"]), data, to_epoch(now()))
         return true
     end function
 
@@ -1461,7 +1461,7 @@ library gdash_app
         if v.sid != "" then
             return { body: _login_html(p, v.sid, "", target), headers: { "content-type": "text/html; charset=utf-8" } }
         end if
-        fresh = gdash_session.create(_store(p), "", epoch())
+        fresh = gdash_session.create(_store(p), "", to_epoch(now()))
         if not fresh.ok then
             return _refuse(500, "could not start a session")
         end if
@@ -1520,7 +1520,7 @@ library gdash_app
         ' nothing about which -- the same rule as the one refusal message.
         lim = gdash_throttle.throttle_limits()
         key = gdash_throttle.key_for(who)
-        waiting = gdash_throttle.delay_remaining(gdash_throttle.read_attempts(p, key), epoch(), lim)
+        waiting = gdash_throttle.delay_remaining(gdash_throttle.read_attempts(p, key), to_epoch(now()), lim)
         if waiting > 0 then
             logged = gdash_audit.event(p, "login.throttled", { user: who, seconds: waiting })
             return { status: 429, body: _login_html(p, v.sid, "Too many attempts. Try again in " + string(waiting) + " seconds.", target), headers: { "content-type": "text/html; charset=utf-8", "retry-after": string(waiting) } }
@@ -1539,18 +1539,18 @@ library gdash_app
                 return { status: 503, body: _login_html(p, v.sid, got.message, target), headers: { "content-type": "text/html; charset=utf-8" } }
             end if
             logged = gdash_audit.event(p, "login.failed", { user: who })
-            stored = gdash_throttle.write_attempts(p, key, gdash_throttle.after_failure(gdash_throttle.read_attempts(p, key), epoch(), lim))
+            stored = gdash_throttle.write_attempts(p, key, gdash_throttle.after_failure(gdash_throttle.read_attempts(p, key), to_epoch(now()), lim))
             return { status: 401, body: _login_html(p, v.sid, got.message, target), headers: { "content-type": "text/html; charset=utf-8" } }
         end if
 
         ' The session-fixation defence: a privilege change gets a new id, so
         ' an id an attacker planted before login is not the id that carries
         ' the privilege after it.
-        fresh = gdash_session.regenerate(_store(p), v.sid, epoch())
+        fresh = gdash_session.regenerate(_store(p), v.sid, to_epoch(now()))
         if not fresh.ok then
             return _refuse(500, "could not start a session")
         end if
-        bound = gdash_session.assign(_store(p), fresh.session.id, got.identity.name, _remember(got.provider, got.identity, epoch()), epoch())
+        bound = gdash_session.assign(_store(p), fresh.session.id, got.identity.name, _remember(got.provider, got.identity, to_epoch(now())), to_epoch(now()))
         if not bound.ok then
             return _refuse(500, "could not start a session")
         end if

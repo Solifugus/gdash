@@ -138,9 +138,9 @@ program main(args)
     s = gdash_test.ok(s, saved, "the user file is written")
 
     store = gdash_session_files.store(p)
-    ada_sid = gdash_session.create(store, "ada", epoch()).session.id
-    bo_sid = gdash_session.create(store, "bo", epoch()).session.id
-    boss_sid = gdash_session.create(store, "root_of_all", epoch()).session.id
+    ada_sid = gdash_session.create(store, "ada", to_epoch(now())).session.id
+    bo_sid = gdash_session.create(store, "bo", to_epoch(now())).session.id
+    boss_sid = gdash_session.create(store, "root_of_all", to_epoch(now())).session.id
 
     s = gdash_test.eq(s, status_of(gdash_app.dashboard_page(req_for("/d/open", no_cookies(), {}), "open")), 200, "an open dashboard renders for a stranger")
     s = gdash_test.eq(s, status_of(gdash_app.dashboard_page(req_for("/d/team", session_cookie(ada_sid), {}), "team")), 200, "a group dashboard renders for its group")
@@ -201,7 +201,7 @@ program main(args)
     ' three cases: open to anyone, shared with a group, and admin-only.
     ' A NEW session: ada's first one was destroyed above, by the assertion
     ' that disabling an account ends its session at once.
-    ada_again = gdash_session.create(store, "ada", epoch()).session.id
+    ada_again = gdash_session.create(store, "ada", to_epoch(now())).session.id
     anon_index = string(gdash_app.index_page(req_for("/", no_cookies(), {})).body)
     s = gdash_test.contains_text(s, anon_index, "/d/open", "a stranger sees the dashboard that opted into open access")
     s = gdash_test.ok(s, not contains(anon_index, "/d/team"), "and NOT one shared with a group they are not in")

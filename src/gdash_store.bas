@@ -66,7 +66,7 @@ library gdash_store
             ms = round((monotonic() - t0) * 1000, 1)
             on error goto next
             f {file} = tf
-            append(f, string(epoch()) + " " + op + " " + string(ms) + "ms " + outcome + " " + string(path) + chr(10))
+            append(f, string(to_epoch(now())) + " " + op + " " + string(ms) + "ms " + outcome + " " + string(path) + chr(10))
             if error then
             end if
         end if

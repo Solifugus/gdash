@@ -185,7 +185,7 @@ library gdash_refresh
         on error goto next
         delete(jf)
 
-        if not result.success then
+        if not result.ok then
             detail = ""
             if not is_unknown(out) then
                 detail = trim(string(out.stderr))
@@ -327,7 +327,7 @@ library gdash_refresh
         ' that never overlapped inside the lock at all.
         with lock(lf)
             st = gdash_sched.read_state(statepath)
-            now = epoch()
+            now = to_epoch(now())
             verdict = gdash_sched.due(ds, st, now, trigger)
             if not verdict.due then
                 outcome = { ok: true, message: verdict.reason, version: gdash_store.read_version(vfile), rows: st.rows, unchanged: true, skipped: true }
@@ -427,7 +427,7 @@ library gdash_refresh
 
     function _together_locked(p, dashboard, mode, rec, order, profiles, trigger, lim, db, vfile)
         out = { ok: false, message: "", version: gdash_store.read_version(vfile), refreshed: [], unchanged: [], skipped: [], deferred: false, failed: "", rows: {} }
-        now = epoch()
+        now = to_epoch(now())
         states = {}
         due = []
         ' Re-read inside the locks, as a single refresh does: a refresher that
@@ -657,10 +657,10 @@ library gdash_refresh
         ' It belongs here for the same reason sweep_staging does: this is the
         ' periodic maintenance pass, not the refresh pass, and both callers of
         ' it get the sweep without either remembering to ask.
-        swept = gdash_session.sweep(gdash_session_files.store(p), epoch(), gdash_session.limits())
+        swept = gdash_session.sweep(gdash_session_files.store(p), to_epoch(now()), gdash_session.limits())
         ' Forgotten sign-in counters go too. A guesser inventing usernames
         ' would otherwise leave one file per invented name.
-        forgot = gdash_throttle.sweep_attempts(p, epoch(), gdash_throttle.throttle_limits())
+        forgot = gdash_throttle.sweep_attempts(p, to_epoch(now()), gdash_throttle.throttle_limits())
         if forgot > 0 then
             notes = concat(notes, ["forgot " + string(forgot) + " sign-in counter(s)"])
         end if

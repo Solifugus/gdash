@@ -84,7 +84,7 @@ library gdash_export
     function _digest(path)
         on error goto next
         f {file} = path
-        size = bytes(f)
+        size = file_size(f)
         if error then
             return { ok: false, size: 0, sha256: "", message: "cannot read " + path }
         end if
@@ -110,7 +110,7 @@ library gdash_export
         made = gdash_paths.ensure_dir(gdash_paths.dir_of(dst))
         on error goto next
         s {file} = src
-        size = bytes(s)
+        size = file_size(s)
         d {file} = dst
         write(d, "")
         chmod(d, "0600")
@@ -559,7 +559,7 @@ library gdash_export
             return out
         end if
         on error goto next
-        remove_tree(gone.root)
+        delete_tree(gone.root)
         if error then
             out.message = "tenant '" + id + "' is unregistered, but its directory could not be removed: " + error.message
             return out

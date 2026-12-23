@@ -137,7 +137,7 @@ program main(args)
     ' And it gave the slot back: a second process can take it at once.
     hold = process.start({ command: process.self().interpreter, args: ["tests/hold_slots.bas", marker, "1", gdash_paths.slot_file(p, "server", 0)] })
     got = process.wait(hold, 10)
-    s = gdash_test.ok(s, got.success, "the refresh released its slots when it finished")
+    s = gdash_test.ok(s, got.ok, "the refresh released its slots when it finished")
     delete(lf)
 
     exit(gdash_test.report(s))
