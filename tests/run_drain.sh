@@ -10,7 +10,9 @@
 #
 # The slow request is a recursive CTE in the VISUAL query -- ordinary SQL, no
 # artificial hook in the server, so what drains is a real page render doing
-# real work. Roughly a second per four million rows on this machine.
+# real work. 2400 rounds is about 5.8 million pairs, which renders in roughly
+# 3.7 s on this machine at gbasic 1.0.0-rc2; 1600 rounds fell under the
+# two-second floor once the interpreter was built optimised.
 #
 # Still hermetic: loopback only, fixture source, no database, no display.
 
@@ -75,7 +77,7 @@ rec = {
                            "sql": "select region, month, amount from sales.orders" } },
  "visuals": { "slowcount": {
      "dataset": "orders",
-     "sql": "with recursive c(x) as (select 1 union all select x + 1 from c where x < 1600) select count(*) as n from c a cross join c b where mod(a.x + b.x, 7) = 3",
+     "sql": "with recursive c(x) as (select 1 union all select x + 1 from c where x < 2400) select count(*) as n from c a cross join c b where mod(a.x + b.x, 7) = 3",
      "encoding": { "mark": "value", "value": "n", "title": "Counted" } } },
  "tabs": [ { "name": "T", "layout": { "vert": [ { "visual": "slowcount" } ] } } ]
 }
