@@ -44,7 +44,7 @@ library gdash_app
         return gdash_tenants.resolve_host(base, host)
     end function
 
-    function _html(body)
+    function _html_response(body)
         return { body: body, headers: { "content-type": "text/html; charset=utf-8" } }
     end function
 
@@ -917,7 +917,7 @@ library gdash_app
         if not got.ok then
             return got.response
         end if
-        return _html(_ask_html(got, name, unknown, "", ""))
+        return _html_response(_ask_html(got, name, unknown, "", ""))
     end function
 
     function ask_run(req, name)
@@ -936,12 +936,12 @@ library gdash_app
         end if
         question = trim(string(default(f["question"], "")))
         if question = "" then
-            return _html(_ask_html(got, name, unknown, "", "ask a question"))
+            return _html_response(_ask_html(got, name, unknown, "", "ask a question"))
         end if
 
         prof = gdash_ask.model_profile(p, "")
         if not prof.ok then
-            return _html(_ask_html(got, name, unknown, question, prof.message))
+            return _html_response(_ask_html(got, name, unknown, question, prof.message))
         end if
 
         ' A model call is slow -- seconds, not milliseconds -- and it holds
@@ -954,7 +954,7 @@ library gdash_app
         if draft.ok then
             stored = _remember_draft(p, v, name, gdash_ask.draft_visual(draft, got.rec, draft.scaled), question)
         end if
-        return _html(_ask_html(got, name, draft, question, ""))
+        return _html_response(_ask_html(got, name, draft, question, ""))
     end function
 
     ' The draft rides the SESSION, not the form. A promote that carried the
@@ -1016,13 +1016,13 @@ library gdash_app
         vid = trim(string(default(f["visual"], "")))
         held = _remembered_draft(p, v, name)
         if is_unknown(held) then
-            return _html(_ask_html(got, name, unknown, "", "that draft is no longer in this session; ask again"))
+            return _html_response(_ask_html(got, name, unknown, "", "that draft is no longer in this session; ask again"))
         end if
         vis = { dataset: held["dataset"], sql: held["sql"], encoding: held["encoding"] }
         done = gdash_ask.promote(p, name, vid, vis)
         logged = gdash_audit.event(p, "ask.promote", { dashboard: name, user: v.name, visual: vid, ok: string(done.ok) })
         if not done.ok then
-            return _html(_ask_html(got, name, unknown, string(held["question"]), done.message))
+            return _html_response(_ask_html(got, name, unknown, string(held["question"]), done.message))
         end if
         return { status: 303, headers: { "location": "/d/" + name }, body: "" }
     end function
@@ -1216,7 +1216,7 @@ library gdash_app
         if got.snapshot != "" and got.pin_was != got.snapshot then
             return { body: html, headers: { "content-type": "text/html; charset=utf-8" }, cookies: [_pin_cookie(name, got.snapshot)] }
         end if
-        return _html(html)
+        return _html_response(html)
     end function
 
     ' Exactly the visuals whose query text binds the changed param re-run
@@ -1667,7 +1667,7 @@ library gdash_app
             html = html + "</ul>"
         end if
         html = html + "</body></html>"
-        return _html(html)
+        return _html_response(html)
     end function
 
     ' The two global facts a viewer's page needs to know it has gone stale:
