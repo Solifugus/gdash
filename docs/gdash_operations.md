@@ -7,15 +7,22 @@ checked statically, it says so.
 
 ## 1. What the host needs
 
-The gBASIC interpreter, and the libraries it links. On a Debian or Ubuntu host:
+The gBASIC interpreter, and the libraries it links. A gBASIC `.deb` or `.rpm`
+package brings these with it; a gBASIC built from source needs them installed.
+On Ubuntu 26.04, for a full gBASIC 1.0.0-rc2 build (read from `ldd` and
+`dpkg -S`; other releases name some of them differently):
 
 ```
-libpq5 libsqlite3-0 libodbc2 libldap-2.5-0 libcurl3-gnutls
-libssl3 libxml2 libcrypt1 libgirepository-2.0-0 libpcre2-8-0
+libpq5 libsqlite3-0 libodbc2 libldap2 libcurl3t64-gnutls libssl3t64
+libxml2-16 libcrypt1 libpcre2-8-0 libqt6core6t64 libqt6gui6 libqt6widgets6
+libqt6svg6 libqt6network6 libqt6dbus6 libkf6syntaxhighlighting6
 ```
 
 gdash stages its data in G-SQL, which is part of the interpreter, so there is
-no database to install. It needs a gBASIC build at or after `461b1a94`, for the
+no database to install. It needs gBASIC 1.0.0-rc1 or later, whose names it
+uses (`to_epoch`, `file_size`, `delete_tree`, a process result's `ok`, pg's
+`username:` and ldap's `ca:`; an older build refuses them at the first call),
+and on which it relies for the
 non-blocking lock, the child memory limit and the row cap that the refresh
 limits are built on (GDASH-16), a closed database that keeps no logs, and the
 clock in UTC with a `"local"` zone: model spend is counted by the UTC month,
@@ -30,9 +37,10 @@ Three of those deserve an explanation rather than a silent install:
 
 - **`libldap`** is needed only if you use directory authentication. Local
   accounts need nothing from it.
-- **`libgirepository`** comes from the interpreter's GUI support, which a
-  dashboard server never uses. It is a dependency of the interpreter, not of
-  gdash.
+- **The Qt 6 and KF6 libraries** come from the interpreter's GUI support,
+  which a dashboard server never uses. They are dependencies of the
+  interpreter, not of gdash. (Before gBASIC 0.11.0 this was GTK's
+  `libgirepository`, which is no longer linked.)
 - **`libodbc`** is needed only if a connection profile has `"kind": "odbc"` —
   and then **the driver for your database must be installed too**, which is a
   separate package per vendor (`msodbcsql18`, `odbc-mariadb`,
