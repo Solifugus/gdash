@@ -34,10 +34,12 @@ alongside this doc; the shape rulings:
 - **Datasets** name a server-level connection profile and carry the fetch SQL
   plus a refresh policy (`manual` / `on_open` / `interval`). Dataset names
   share a namespace and must be valid SQL identifiers (each becomes a table).
-  Datasets are private to their record; if two dashboards fetch the same
-  thing, the server MAY dedupe refresh work internally by content-hashing
-  (source, query) — invisible to the format. First-class dataset sharing is
-  deferred until it earns its complexity.
+  Datasets are private to their record. A refresh **content-hashes its
+  result** and, when nothing has changed, discards the staging table and
+  leaves the version unbumped, which matters because a version bump reloads
+  every open tab. Sharing a *fetch* between two dashboards that ask for the
+  same thing is a different mechanism, deferred with first-class dataset
+  sharing until it earns its complexity.
 - **Params** declare name + default, and optionally a `type` (`string`,
   `integer`, `number`, `date`, `money`). A value is converted to its type when
   the request arrives and refused by name if it does not convert. The reserved `user_*` namespace
@@ -171,7 +173,7 @@ Undeclared columns map: integer-looking → `integer`, numeric → `number`, els
 ## 5. Server architecture
 
 One gBASIC process using the PLAT-WEB `server` block: HTML shell, SVG
-fragments, SSE, worker pool. Browser is a thin display; **all queries execute
+fragments, version polling, worker pool. Browser is a thin display; **all queries execute
 server-side and clients receive only visual query results** — this is what
 makes user-filtered dashboards over a shared dataset genuinely secure (the
 trust boundary is the server, and the staged dataset never leaves it).
@@ -183,25 +185,26 @@ Consequences, embraced:
   in the page and travel with each request; a param-change POST returns the
   re-rendered fragments for the visuals that bind it. The server holds no
   per-viewer session state for rendering.
-- **SSE carries only global events** (`refresh`, `publish`), fanned out via
-  the filesystem: each stream body polls the per-dashboard version file and
-  emits on change. Any worker can observe independently; the swap transaction
-  guarantees a notified reader sees complete data.
+- **Global events travel by polling** (`refresh`, `publish`), observed
+  through the filesystem: the browser polls `/d/{name}/version`, which
+  returns the per-dashboard version file and the publish pointer. Any worker
+  can answer independently; the swap transaction guarantees a notified reader
+  sees complete data.
 
-**Known ceiling, named escape hatch:** every live SSE connection pins a
-worker (PLAT-WEB stream economics). With SSE as a low-frequency notification
-channel the pinned worker is nearly idle, and worker count is sized to max
-concurrent open dashboard tabs plus request headroom in `server.json`. If
-gdash outgrows this, the event-driven stream subsystem already named in the
-PLAT-WEB design is the answer. Documented so the first big deployment doesn't
-discover it.
+**Why polling rather than a held stream.** A parked stream belongs to the
+worker that accepted it, and cross-worker reach did not ship and is not
+planned. A notification that must reach *every* viewer would therefore mean
+`workers: 1`, and worker count is what stops a burst of page loads queueing.
+Polling reaches every viewer at every worker count. Measured: a poll costs
+~28 ms and a page ~57 ms; thirty viewers on one worker had zero failed
+polls.
 
 Rendering: charts are produced server-side as SVG from
 (result rows, channel mapping, dimensions). Per the Studio rule, that
 function belongs to gBASIC's chart library with gdash as its first caller;
 gdash couples to it only through mark and channel names. No JS chart library,
-no build step; a small hand-written shim covers fetch/re-fetch, SSE listen,
-and tooltips. Downsampling for huge-point visuals is just SQL in the visual
+no build step; a small hand-written shim covers fetch/re-fetch, version
+polling, and tooltips. Downsampling for huge-point visuals is just SQL in the visual
 query.
 
 ## 6. Storage layout (FHS)
@@ -227,10 +230,19 @@ found-if-present; `--root` and flags override.
 
 Deployment: dedicated `gdash` user under systemd;
 `AmbientCapabilities=CAP_NET_BIND_SERVICE` for direct 80/443 (no nginx
-required); `ProtectSystem=strict` + `ReadWritePaths` for sandboxing. Intranet
-is the typical exposure: TLS recommended, not hard-required (internal CAs and
-self-signed are the norm). Seamless updates come from PLAT-WEB's shipped
+required); `ProtectSystem=strict` + `ReadWritePaths` for sandboxing. gdash
+serves TLS itself from a configured certificate pair, and checks that the
+listener really is TLS before saying it is listening; a reverse proxy may
+terminate TLS instead. Intranet is the typical exposure: TLS recommended, not
+hard-required (internal CAs and self-signed are the norm). Seamless updates come from PLAT-WEB's shipped
 drain/inherited-socket/`pool_reload` machinery.
+
+**One installation is one organisation** (ruled 2026-12-24). gdash ships
+on-premises and hosted, and both are the same single root. Hosting is one
+installation per customer, expected to be a container, so the isolation
+between customers is the container's and gdash itself need not be
+multi-tenant. The tenant layer built in GDASH-15 to 17 (many roots under one
+server) remains, but it is not the hosting path.
 
 ## 7. Draft and production
 
@@ -240,7 +252,8 @@ Immutable published snapshots + one mutable draft:
   `snapshots/NNNN.json` and atomically repoints `current`. Rollback rewrites
   `current` alone. Snapshots are small text; keep all.
 - Viewers resolve `current` at session open and **pin** that snapshot for the
-  session; new versions arrive on next open or an explicit SSE reload nudge.
+  session; new versions arrive on next open or when the version poll offers a
+  reload.
   No one sees a half-updated dashboard; publish never coordinates with live
   sessions.
 - Version diff = text diff between snapshots ("what changed between the
@@ -263,11 +276,22 @@ Three tiers, all resolved server-side; the record only ever sees identity
 params and a group list:
 
 1. **Local accounts** — base tier and bootstrap (first admin before any
-   directory exists). Password hashing via the platform's `pbkdf2`/`scrypt`
-   with per-password salt + algorithm metadata.
-2. **LDAP(S) bind against AD** — covers most directory-using organizations;
-   yields `memberOf` groups. Provider is a pluggable interface.
+   directory exists). Password hashing via the platform's `password_hash` /
+   `password_verify` (yescrypt; salt and parameters embedded in the hash, so
+   one field stores it). `password_hash_cost()` reports the measured per-hash
+   cost on the machine in front of you, which is how a deployment states its
+   KDF posture rather than assuming one.
+2. **LDAP(S) bind** — covers most directory-using organizations. **Group
+   resolution is configured, not assumed:** stock OpenLDAP does not populate
+   `memberOf` (the overlay is off by default), so `group_strategy` is either
+   `memberof` or `search` (a `member=`-style group search), chosen per
+   deployment, with no default. Provider is a pluggable interface.
 3. **OIDC/SAML** — deferred, exactly as pass-through was.
+
+**Local accounts are consulted first, always.** A directory that is down, or
+an `auth.json` that does not parse, must not lock out the operator who has to
+fix it. The cost is one hash on a directory login; the alternative is a
+deployment that can be locked out of itself by its own configuration.
 
 Sessions/login/CSRF follow the model in gbasic's site auth plan (server-side
 sessions, HttpOnly SameSite cookie, CSRF tied to session). Candidate for

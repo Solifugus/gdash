@@ -484,6 +484,10 @@ Each is a place where implementation and `gdash_design.md` have diverged, or
 where the design document is silent on something now built. A phase may report
 these; it may not edit either side to agree.
 
+**Applied 2026-12-24:** the seven corrections (§5 polling, §8 hashing,
+LDAP groups and local-first, §2 content-hash, §6 TLS) and ruling D. Still
+open: ruling B, natural-language questions, below.
+
 **`gdash_design_edits_owed.md` is the working checklist**: seven corrections
 with the replacement sentence written out and the current text quoted verbatim,
 plus the four that need a decision before there is a sentence to write.
