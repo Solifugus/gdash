@@ -47,7 +47,7 @@ gdash is a dashboarding web application written in gBASIC. Read, in order:
   display scale, rounded half-even only for a person. A value the currency
   cannot hold is rejected, not rounded.
 - Workers share no in-memory state: per-viewer interactivity rides
-  request/response; SSE carries only global events observed via the
+  request/response; global events are polled, observed via the
   filesystem.
 - All staging-store access goes through the `gdash_store` module.
 - `access: open` is per-dashboard opt-in; everything fails closed.

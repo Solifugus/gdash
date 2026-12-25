@@ -485,8 +485,8 @@ where the design document is silent on something now built. A phase may report
 these; it may not edit either side to agree.
 
 **Applied 2026-12-24:** the seven corrections (§5 polling, §8 hashing,
-LDAP groups and local-first, §2 content-hash, §6 TLS) and ruling D. Still
-open: ruling B, natural-language questions, below.
+LDAP groups and local-first, §2 content-hash, §6 TLS) and rulings B and D. Nothing remains open on the checklist; the
+entries below are kept as the record.
 
 **`gdash_design_edits_owed.md` is the working checklist**: seven corrections
 with the replacement sentence written out and the current text quoted verbatim,

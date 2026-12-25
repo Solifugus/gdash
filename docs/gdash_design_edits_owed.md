@@ -10,10 +10,9 @@ applied as the code is, with `memberof` or `search` and no fixed-list mode,
 because the fixed-list mode it proposed was never built. Rulings A and C are
 made (design §7; G20-9). Ruling D is made: one installation per organisation,
 hosted as a container per customer (design §6). The TLS item is applied
-(design §6 says gdash serves TLS itself, or behind a proxy). Still open:
-**ruling B** (natural-language questions), and **CLAUDE.md**'s invariant
-"SSE carries only global events", which is the maintainer's to edit (proposed:
-"global events are polled, observed via the filesystem").
+(design §6 says gdash serves TLS itself, or behind a proxy). Ruling B and the
+CLAUDE.md SSE invariant were also made and applied on 2026-12-24 (design §7;
+CLAUDE.md). **Nothing on this list is open.**
 
 **Seven corrections** — the document is wrong or stale, no decision required.
 Quoted text is verbatim from `gdash_design.md` at the tree of 2026-09-15; line

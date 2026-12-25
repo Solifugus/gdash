@@ -269,6 +269,13 @@ Immutable published snapshots + one mutable draft:
   an older draft's. It refuses when a definition changed and the draft has not
   fetched it: old data under a new definition is the wrong answer. The copy
   goes through the same staging-and-swap as a refresh, before `current` moves.
+- **A question in English edits the draft** (GDASH-12; ruled 2026-12-24).
+  Asking is authoring, so the draft's edit groups decide who may ask. The
+  model writes a visual query over the dashboard's own staged data, and
+  nothing else. The proposed visual rides the asker's server-side session
+  until they promote it or it expires. Promotion places it on the first tab
+  of the draft, where it is versioned, diffed and published like any other
+  visual. A question never touches production directly.
 
 ## 8. Identity, authorization, personalization
 
