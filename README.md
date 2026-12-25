@@ -93,3 +93,9 @@ environment variable (`GDASH_POSTGRES_TEST=1`, `GDASH_ODBC_TEST=1`,
 | `docs/gdash_record_format.md` | what goes in a dashboard record |
 | `docs/gdash_operations.md` | installing, running and recovering it |
 | `docs/gdashN_findings.md` | what each phase found, including what it got wrong |
+
+## License
+
+gdash is open core. This repository is AGPL-3.0-only, and enterprise
+features and a commercial license are available separately. See
+[`LICENSING.md`](LICENSING.md).

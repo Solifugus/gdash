@@ -54,7 +54,7 @@ install:
 	$(INSTALL) -d -m 0755 $(DESTDIR)$(DOCDIR)
 	$(INSTALL) -m 0644 docs/gdash_operations.md $(DESTDIR)$(DOCDIR)/
 	$(INSTALL) -m 0644 docs/gdash_record_format.md $(DESTDIR)$(DOCDIR)/
-	$(INSTALL) -m 0644 LICENSE CHANGELOG.md $(DESTDIR)$(DOCDIR)/
+	$(INSTALL) -m 0644 LICENSE LICENSING.md CHANGELOG.md $(DESTDIR)$(DOCDIR)/
 	$(INSTALL) -d -m 0755 $(DESTDIR)$(CONFDIR)
 	$(INSTALL) -d -m 0755 $(DESTDIR)$(STATEDIR)
 	$(INSTALL) -d -m 0755 $(DESTDIR)$(STATEDIR)/dashboards

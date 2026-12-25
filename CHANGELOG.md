@@ -3,6 +3,13 @@
 gdash's releases. The newest entry's number is the one `gdash --version`
 prints, and the e2e suite fails when the two disagree.
 
+## 0.9.1 — 2026-12-24
+
+- **Relicensed, open core.** gdash is now AGPL-3.0-only, and enterprise
+  features and the hosted service are commercial. `LICENSING.md` gives the
+  map. 0.9.0 carried a proprietary license, so cite 0.9.1 or later.
+- Apart from `--version`, behaviour is unchanged from 0.9.0.
+
 ## 0.9.0 — 2026-12-24
 
 The first numbered release: everything built through GDASH-21 and the

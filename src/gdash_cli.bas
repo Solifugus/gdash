@@ -143,7 +143,7 @@ program main(args)
     ' The release this source is. CHANGELOG.md heads its newest entry with the
     ' same number, and the e2e suite fails when the two disagree.
     if verb = "version" then
-        print("gdash 0.9.0")
+        print("gdash 0.9.1")
         exit(0)
     end if
 
