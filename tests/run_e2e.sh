@@ -171,6 +171,15 @@ has "$unknown" "unknown command: frobnicate" "an unknown command is named as one
 has "$unknown" "known commands:" "and the alternatives are listed"
 hasnt "$unknown" "which dashboard" "not mistaken for a missing argument"
 
+# A book cites a release, not a commit, so the release has to be askable.
+# The number is the one CHANGELOG.md heads its newest entry with.
+want_version="$(grep -m1 -oE '^## [0-9]+\.[0-9]+\.[0-9]+' CHANGELOG.md | cut -c4-)"
+ver_out="$("$GBASIC" src/gdash_cli.bas --version 2>&1)"; ok "--version exits 0" "$?" "0"
+has "$ver_out" "gdash $want_version" "--version answers the changelog's newest release"
+ver_verb="$("$GBASIC" src/gdash_cli.bas version 2>&1)"
+has "$ver_verb" "gdash $want_version" "and so does the version verb"
+has "$help_out" "version" "help names it"
+
 noname="$("$GBASIC" src/gdash_cli.bas validate 2>&1)"
 has "$noname" "validate takes the name of one" "a real command missing its argument says which argument"
 

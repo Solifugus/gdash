@@ -121,6 +121,9 @@ program main(args)
                 model_named = args[i + 1]
             end if
             i += 2
+        else if a = "--version" then
+            verb = "version"
+            i += 1
         else if a = "--help" or a = "-h" or a = "help" then
             ' Not a verb. Without this, `--help` fell through to the verb slot
             ' and gdash answered "which dashboard?", which is the least useful
@@ -136,6 +139,13 @@ program main(args)
             i += 1
         end if
     end while
+
+    ' The release this source is. CHANGELOG.md heads its newest entry with the
+    ' same number, and the e2e suite fails when the two disagree.
+    if verb = "version" then
+        print("gdash 0.9.0")
+        exit(0)
+    end if
 
     ' --- tenants (GDASH-15) -------------------------------------------------
     '
@@ -648,6 +658,8 @@ program main(args)
         print to error "    source check [profile]                connect, and say what answered"
         print to error "    auth   check [username]               the same for the directory"
         print to error ""
+        print to error "  version                                 which gdash release this is"
+        print to error ""
         print to error "  --root <dir> runs against a directory tree instead of the installed"
         print to error "  FHS paths; it is how gdash is developed and tested."
         exit(2)
@@ -738,7 +750,7 @@ program main(args)
     ' not mention that the word they typed is not a command.
     if not contains(["validate", "refresh", "ask", "publish", "rollback", "snapshots", "diff"], verb) then
         print to error "unknown command: " + verb
-        print to error "known commands: list validate refresh ask schedule publish snapshots rollback diff user source auth"
+        print to error "known commands: list validate refresh ask schedule publish snapshots rollback diff user source auth version"
         print to error "run gdash --help for what each one takes"
         exit(2)
     end if
@@ -1163,7 +1175,7 @@ program main(args)
     ' Naming the alternatives, because a bare refusal makes the reader go
     ' looking for a manual that does not exist yet.
     print to error "unknown command: " + verb
-    print to error "known commands: list validate refresh ask schedule publish snapshots rollback diff user source auth"
+    print to error "known commands: list validate refresh ask schedule publish snapshots rollback diff user source auth version"
     print to error "run gdash --help for what each one takes"
     exit(2)
 end program
