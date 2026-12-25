@@ -327,6 +327,12 @@ is a limit that was needed before it.
 
 ### GDASH-18 — The onboarding surface  *(shape only; not scheduled)*
 
+**Re-ruled 2026-12-24:** on-premises and hosted, one single-root gdash per
+organisation, hosted as a container per installation. gdash's own
+multi-tenancy is not gcorp's path. See `gdash18_brief.md`, whose remaining
+scope is to be re-briefed as container provisioning. The text below is the
+original shape.
+
 An admin endpoint in front of the same code the CLI calls, for a remote
 onboarding service to drive. Named here so that "the CLI is the API" stays a
 decision rather than a constraint discovered later. The onboarding site itself

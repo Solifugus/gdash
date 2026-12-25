@@ -1,7 +1,23 @@
 # GDASH-18 — The onboarding surface
 
-**Status:** step 0 run (2026-11-16); the model ruled the same day; G18-1
-fixed. The rest of the build has not started.
+**Status:** step 0 run (2026-11-16); G18-1 fixed. The model was ruled
+2026-11-16 and re-ruled 2026-12-24 (below); the phase needs re-scoping.
+
+**Superseded 2026-12-24 (maintainer):** gdash ships both **on-premises and
+hosted**, and gdash itself does not need to be multi-tenant. One gdash
+installation is one single root for one organisation. Hosting is expected to
+be a container per installation (Docker), the first model in step 0 below,
+which agrees with `gcorp-deployment-findings.md`. Consequences:
+- The admin-endpoint and tenant-verb build below is not to be built as
+  written.
+- The onboarding surface becomes provisioning one single-root container: an
+  image, its config and volumes, and the first admin.
+- GDASH-15 to 17's tenant layer stays built but is not on gcorp's path. Its
+  future is an open question for the maintainer, not a silent removal.
+- Directory sign-in (local, AD, Azure AD, Google, …) is planned as a future
+  gBASIC library. gdash adopts it when it exists; nothing changes now.
+
+The 2026-11-16 ruling, kept for the record:
 
 **Ruled 2026-11-16:** gcorp operates gdash's own multi-tenancy, many
 tenants to a server, each tenant with any number of dashboards. A
